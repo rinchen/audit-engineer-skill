@@ -133,23 +133,35 @@ python3 -m unittest discover -s scripts/tests
   `~/.config/opencode/audit-history.json` tracks runs, findings, content
   baselines, PRs, suppressions, and carried findings.
 
-## Improvements over Cloudflare's `security-audit-skill`
+## Feature comparison
 
-This skill adopts the strongest ideas from
-[cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill)
-while keeping its fix-delivery workflow:
+Comparison with [Cloudflare's `security-audit-skill`](https://github.com/cloudflare/security-audit-skill).
+**As of 2026-12-16** (based on the upstream repository's `main` at that date).
 
-- independent adversarial verification (`audit-verify`, batched briefs, verdicts)
-- machine validation of finding ledgers with fail-closed exit codes and safe no-symlink reads
-- boundary/impact-gated security findings with calibrated severity, `needs_validation` + `holds_if`, `refuted` records, facts for owners, and hardening vs vulnerability distinction
-- threat-model file support (strong guidance, with code-contradicts exception) and a threat-model drafting mode
-- selectable attack-class hunting lenses and the two-pass review method
-- repo-agnostic dynamic unit partitioning alongside the four-area preset
-- content-hash baselines, carried findings, incremental narrowing, and single-agent diff review
-- optional variant search, history/invariant/entry-point/lifecycle passes, and repeat-run merging
-- optional OSV dependency advisory check with explicit approval
-- container/offline/symlink execution-safety rules
-- report-only default with an explicit `--fix` gate and agent/cost preview
+| Feature | This skill (`audit-engineer-skill`) | Cloudflare `security-audit-skill` |
+| --- | --- | --- |
+| Primary purpose | Evidence-backed code audit (correctness, security, resources, maintainability) with optional fix/PR delivery | Security-focused vulnerability audit, diff review, and threat modeling |
+| Operating modes | Report-only full/incremental audit (default), `--fix` implementation, single-agent diff review, threat-model draft | Guidance, threat-model draft, unit review (full/incremental), diff review, six-phase audit |
+| Read-only reviewer fan-out | Four-area preset (`audit-a`–`audit-d`) or repo-agnostic dynamic units (~12 files, `plan-units.py`) | Unit review (~12 files per unit, parallel reviewers) and six-phase isolated hunters |
+| Independent verification | Fresh `audit-verify` agents per ≤10 findings; `confirmed` / `unclear` / `refuted` / `needs_validation` verdicts | Second check of findings; six-phase fresh verifiers and independent record verification |
+| Machine validation | `validate-findings.py` with fail-closed checks, `--merge`, `--check-paths`; no-symlink safe reads | `report-schema.json`, `validate-findings.cjs`, `validate-coverage-ledger.cjs`, `safe-open.cjs` |
+| Threat model | Repo `THREAT-MODEL.md` as strong guidance with trust rules and high-severity exception; drafting procedure | Repo threat-model files across locations; drafting procedure; shared by all modes |
+| Attack-class guidance | One selectable `attack-classes.md` keyed by path signals | Multiple domain companion files (web/auth, client-side, supply chain, data isolation, LLM, native, etc.) selected per unit |
+| Two-pass review method | Yes (inputs → operations; controls → gaps) | Yes |
+| Extra security passes | Variant search, history/invariant lenses, entry-point outlier, lifecycle passes documented as optional | Built-in lifecycle, dependency, dependency-parser, entry-point, variant, chain, history, stated-invariant passes |
+| Coverage ledger / sandboxed reproduction | No coverage ledger; no OS-enforced reproduction sandbox (differs in scope) | `coverage-ledger.json` and OS-enforced sandbox with promotion procedure for reproduced findings |
+| Incremental baseline | Git blob hashes per reviewed file, carried findings, `state.py changed`, designed for diff-review suppression | `baseline.json` content ids, incremental audit (`--stale-only`), diff-review baseline suppression |
+| Finding statuses & severity | `confirmed` / `uncertain` / `needs_validation` / `refuted`; `P0`–`P2` acceptance priority plus calibrated `security_severity` on security findings | `confirmed` / `needs_validation` / `rejected`; calibrated severity only on confirmed findings; primitives and chains |
+| Fix implementation & PR delivery | Scratch worktrees, optimal PR packing, hard 99-file cap, stacked PRs, confirmation gate, PR state tracking | Audit describes fixes; does not modify target source or open PRs |
+| Diff review tooling | `diff-packet.py` builds single-agent packet; gate policy documented | `build-packet.cjs`, `gate.cjs`, SARIF / Code Quality output, GitLab CI and GitHub Actions examples |
+| Dependency advisory check | `scan-deps.py`: offline lockfile listing; OSV query opt-in only | `deps/scan-deps.cjs`: OSV advisories, registry newer releases, reachability check (with approval) |
+| Execution safety | Offline env vars, scratch-local HOME/caches, symlink policy, no-follow validators; no container kit | Container kit, OS-enforced sandbox, allowlisted environment, symlink policy, offline toolchain vars |
+| Repeated-run coverage | `--second-pass` and ledger merge via `validate-findings.py --merge` | Ranked second unit pass, `final-report.cjs --also` merge, prior-run ledgers |
+| Org context / framework defaults | Not implemented | `ORG-CONTEXT-TEMPLATE.md` + `org-context.cjs`, `FRAMEWORK-DEFAULTS.md` + `framework-defaults.cjs` |
+| State / resume | Central locked append-only state (`~/.config/opencode/audit-history.json`) with runs, findings, baselines, PRs, suppressions | Per-run output directories, `baseline.json`, prior ledgers/findings; no central cross-repo state |
+| Cost preflight | Coordinator prints mode/scope/agent count before spawning (no scripted estimator) | `advise.cjs` prints recommended steps, agent/hour estimates, warnings, and questions |
+| Implementation/tooling | Python 3 stdlib scripts, OpenCode agents/symlinks, 81 `unittest` tests | Node.js ≥18 zero-dependency scripts, agent-neutral delegation docs, Node tests |
+| License | MIT | MIT |
 
 ## License
 
