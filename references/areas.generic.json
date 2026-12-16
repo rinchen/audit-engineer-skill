@@ -1,0 +1,26 @@
+{
+  "A": {
+    "name": "Backend, privileged process, and packaging",
+    "owns": "- server/main entry points, lifecycle, managers, privileged helpers\n- IPC, RPC, sidecars, native helpers\n- manifests, lockfiles, packaging, release scripts",
+    "not_owns": "- protocol/transport codecs and state machines (area B)\n- client UI, stores, and presentation (area C)\n- CI, docs, e2e, and locales (area D)\nReport a cross-area finding only when the root cause is in backend/privileged code.",
+    "lenses": "- trust boundary: authn/authz, input validation, channel/sender validation\n- filesystem: traversal, symlinks, temp files, permissions\n- subprocess: argv vs shell, env/PATH/cwd, downloads without integrity checks\n- lifecycle: handles, listeners, timers, shutdown, restarts\n- packaging: artifact names, pins, lockfile drift, signing"
+  },
+  "B": {
+    "name": "Protocols, transports, and data layer",
+    "owns": "- transport clients and servers; serialization, framing, parsing\n- routing, retry/ACK semantics, connection state machines\n- persistence, caches, queues, migrations where not owned by A",
+    "not_owns": "- main/server entry and privileged managers (area A)\n- client UI and presentation (area C)\n- CI, docs, e2e, and locales (area D)\nReport a cross-area finding only when the root cause is in protocol/transport/data code.",
+    "lenses": "- framing: length bounds, truncation, partial reads, malformed input, buffer reuse\n- state machines: connect/disconnect/reconnect, stale state, retry storms\n- async: cancellation, timeouts, unawaited promises, cleanup on error\n- data: query scoping, tenant isolation, migrations, cache keys, injection"
+  },
+  "C": {
+    "name": "Client UI and state",
+    "owns": "- user-facing flows, components, accessibility, keyboard handling\n- client stores, persistence, hooks, selectors, mocks vs contracts",
+    "not_owns": "- backend/IPC implementation (area A)\n- protocol/transport/data logic (area B)\n- locale files, CI, docs, and e2e specs (area D)\nReport a cross-area finding only when the root cause is in client code.",
+    "lenses": "- persistence: schema versioning, reset/re-show, storage corruption\n- integration: mount order, stale closures, re-render loops\n- errors: mapping by code vs string, fallbacks, i18n keys/placeholders\n- injection: DOM sinks, URL schemes, postMessage origin checks\n- contracts: mock drift vs shared types"
+  },
+  "D": {
+    "name": "CI, docs, tests, and i18n",
+    "owns": "- CI workflows: permissions, pins, artifact names, gating, caching\n- tests, fixtures, e2e specs\n- docs, README, runbooks, license/dependency tables\n- locales and i18n plumbing",
+    "not_owns": "- implementation fixes (areas A/B/C), except the test/doc/locale changes a finding requires\nReport a cross-area finding only when the root cause is in CI, docs, tests, or i18n.",
+    "lenses": "- workflow security: least privilege, pull_request_target, untrusted input in run, expression injection, pinned actions, cache poisoning, artifact trust\n- artifact/flow: upload/download names, path globs, fan-out gating, required checks\n- tests: flakiness, names vs assertions, skips, false positives, contract-test brittleness\n- docs: commands/paths/behavior accurate vs code\n- i18n: key parity, placeholders, pluralization, untranslated copies, RTL"
+  }
+}
