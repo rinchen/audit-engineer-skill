@@ -4,7 +4,8 @@ An evidence-backed code-audit skill for OpenCode (and other coding agents with
 subagents). It finds defects with exact `file:line` evidence, independently
 verifies them with a fresh read-only agent, and — only when asked with
 `--fix` — implements fixes in isolated git worktrees and opens the fewest
-possible PRs, hard-capped at **99 file changes per PR**.
+possible PRs, hard-capped at **99 file changes per PR** to stay under the free
+limits of open source/free reviewers like CodeRabbitAI.
 
 The default is a **read-only report**. No worktrees, edits, commits, or PRs
 are created unless `--fix` is passed.
@@ -119,7 +120,9 @@ python3 -m unittest discover -s scripts/tests
   hardening notes, not vulnerabilities. External-fact blockers are
   `needs_validation` with `holds_if` and no severity.
 - **Fewest PRs, hard 99-file cap** — `pack-prs.py` proves the minimum PR count
-  and emits stacked dependency-ordered buckets when needed.
+  and emits stacked dependency-ordered buckets when needed. The 99-file cap
+  comes from the free-tier file limit of many open source/free code reviewers
+  such as CodeRabbitAI, so each PR stays within those free limits.
 - **Never edits the user's checkout** — implementation happens in
   `~/.cache/opencode/audit-worktrees/...`; pushes and PRs require explicit
   confirmation.
